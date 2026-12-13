@@ -1,0 +1,686 @@
+/* =====================================================================
+   STORY FILE  ·  edit this file to write new storylines.
+   You never need to touch engine.js or styles.css to add content.
+   (The previous version of this file is in backup-original/story.js.)
+
+   HOW THIS VERSION WORKS
+   ---------------------------------------------------------------------
+   Three levels (chapters). Each level is a fixed chain of 4 or 5
+   decisions. Every option changes ONE meter: Security. Each level
+   starts at Security 50 (resetStats: true). After the last decision,
+   the final Security score picks the ending:
+       80-100 good · 55-79 mid · 30-54 mid · 0-29 bad
+
+   Text tricks:  {name} = the player's name   ·   \n = new line
+   Debugging:    open index.html?scene=SCENE_ID to jump straight there.
+   ===================================================================== */
+
+/* Sends the player to the right ending once the last choice is made.
+   The first line whose score is reached wins. */
+function byScore(good, closeCall, lesson, bad) {
+  return [
+    { ifStat: { security: 80 }, go: good },
+    { ifStat: { security: 55 }, go: closeCall },
+    { ifStat: { security: 30 }, go: lesson },
+    { go: bad },
+  ];
+}
+
+window.STORY = {
+
+  meta: {
+    id: "safe-mode-v2",                // changing this resets saved progress
+    title: "SAFE MODE",
+    subtitle: "A cyber-safety story where every click has a consequence",
+    defaultName: "Aarav",
+    prefill: ["mail_prof", "sms_mom_hi"],
+  },
+
+  stats: {
+    security: { label: "Security", start: 50, min: 0, max: 100, icon: "shield" },
+  },
+
+  clues: {},
+
+  /* ================================================================
+     MESSAGES
+     ================================================================ */
+  messages: {
+    /* ---- already in the inbox ---- */
+    mail_prof: {
+      app: "mail", time: "4:10 PM",
+      from: "Prof. Iyer", address: "iyer.cs@college.ac.in",
+      subject: "Reminder: DBMS assignment due Monday",
+      body: "Hi all,\n\nA reminder that Assignment 3 is due on the portal on Monday at 11:59 PM.\n\nRegards,\nProf. Iyer",
+    },
+    sms_mom_hi: {
+      app: "sms", time: "6:05 PM",
+      from: "Mom",
+      body: "Did you eat? Call when free ❤️",
+    },
+
+    /* ---- Level 1: Going Viral ---- */
+    dm_glowup: {
+      app: "sms", time: "9:15 PM",
+      from: "@glowupindia.collabs (Snapgram DM)",
+      body: "Hiii dear 💕 We LOVE ur content!! You are SELECTED as Brand Ambassador for GlowUp Skincare 🌸 Free products worth ₹5,000 + ₹15,000 per reel. Please confirm if you are interested!!",
+    },
+    dm_terms: {
+      app: "sms", time: "9:31 PM",
+      from: "@glowupindia.collabs (Snapgram DM)",
+      body: "Congrats dear 🥳 Next steps:\n1) ₹1,499 product kit + shipping fee (100% refundable with your 1st payout)\n2) Aadhaar photo + address for the contract",
+    },
+    dm_deadline: {
+      app: "sms", time: "9:52 PM",
+      from: "@glowupindia.collabs (Snapgram DM)",
+      body: "Dear only YOU are left from ur college 😭 Slot expires in 1 hour. Just verify ur Snapgram on glowup-creators.site to lock it, it has \"Log in with Snapgram\" so it's 100% safe!!",
+    },
+    sms_meher: {
+      app: "sms", time: "10:20 PM",
+      from: "Meher (class)",
+      body: "did glowup dm u too?? they want 1499 but it's refundable right? should i pay? 😭",
+    },
+
+    /* ---- Level 2: Offer Season ---- */
+    mail_finlytics: {
+      app: "mail", time: "11:20 AM",
+      from: "Talent Acquisition, Finlytics", address: "careers@finlytics-hr.in",
+      subject: "Shortlisted: Data Analyst Intern, Summer 2027",
+      body: "Dear {name},\n\nYour Internshala profile has been shortlisted for the Data Analyst Intern role at Finlytics Technologies, Bengaluru.\n\nStipend: ₹35,000/month, hybrid.\n\nNext step: a 15-minute HR screening with Ms. Priya Nair on Telegram (@Finlytics_HR_Priya). Slots close today at 6 PM.\n\nRegards,\nTalent Acquisition Team\nFinlytics Technologies Pvt. Ltd.",
+    },
+    sms_kabir: {
+      app: "sms", time: "11:21 AM",
+      from: "Kabir",
+      body: "BROOO got the Zeptoz PM intern 🎉🎉 treat tonight?",
+    },
+    sms_mom_intern: {
+      app: "sms", time: "11:22 AM",
+      from: "Mom",
+      body: "Any news on the internship? Mrs. Sharma's son got one.",
+    },
+    tg_offer: {
+      app: "sms", time: "1:05 PM",
+      from: "Priya | Finlytics HR (Telegram)",
+      body: "Congratulations, you're selected! 🎉 Offer letter attached.\n\nTo ship your laptop and ID card, pay a refundable asset deposit of ₹4,999 to our IT vendor TechServe Solutions. Also fill the onboarding form: Aadhaar, PAN, bank account and a selfie.\n\nOffer valid for 30 minutes.",
+    },
+    tg_group_1: {
+      app: "sms", time: "2:40 PM",
+      from: "Finlytics Intern Batch '27 (Telegram, 38 members)",
+      body: "Rohit: deposit paid ✅ laptop shipped!!",
+    },
+    tg_group_2: {
+      app: "sms", time: "2:41 PM",
+      from: "Finlytics Intern Batch '27 (Telegram, 38 members)",
+      body: "Sneha: BGV done, ₹2,500, got my joining kit 🙏",
+    },
+    tg_group_3: {
+      app: "sms", time: "2:42 PM",
+      from: "Finlytics Intern Batch '27 (Telegram, 38 members)",
+      body: "Priya (admin): @{name} please complete background verification (₹2,500) in 10 minutes or your seat goes to the waitlist.",
+    },
+    tg_threat: {
+      app: "sms", time: "6:15 PM",
+      from: "Priya | Finlytics HR (Telegram)",
+      body: "You accepted the offer by replying. Withdrawing now means a ₹10,000 penalty under clause 7. Pay a ₹1,000 cancellation fee to close your file, otherwise your details go to our legal team.",
+    },
+
+    /* ---- Level 3: Papa's in the Hospital ---- */
+    ish_old_1: {
+      app: "sms", time: "Mon 6:12 PM",
+      from: "Ishaan 🏏",
+      body: "dude did u see the match?? kohli broke my heart again 😭",
+    },
+    ish_old_2: {
+      app: "sms", time: "Mon 6:13 PM",
+      from: "Ishaan 🏏",
+      body: "also library at 8 tmrw? lets do the DL assignment together",
+    },
+    ish_now_1: {
+      app: "sms", time: "11:48 PM",
+      from: "Ishaan 🏏",
+      body: "Bro are you awake? Emergency.",
+    },
+    ish_now_2: {
+      app: "sms", time: "11:48 PM",
+      from: "Ishaan 🏏",
+      body: "I'm at Manipal Hospital with Papa, he had chest pain. They want ₹4,800 advance before admitting him. My UPI daily limit is over 😭 Please pay on this QR, I'll return first thing tomorrow.",
+    },
+    ish_qr: {
+      app: "sms", time: "11:49 PM",
+      from: "Ishaan 🏏",
+      body: "[QR code]\nScan & pay ₹4,800",
+    },
+    ish_cant_talk: {
+      app: "sms", time: "11:53 PM",
+      from: "Ishaan 🏏",
+      body: "Can't talk bro, I'm in the ICU area, phones not allowed. Now they're saying ₹3,200 more for medicines 😭 please just send",
+    },
+    ish_voice: {
+      app: "sms", time: "11:56 PM",
+      from: "Ishaan 🏏",
+      body: "🎤 Voice note (0:06)\nHis voice, shaky, with hospital beeps behind it: \"please hurry, Papa's not doing well.\"",
+    },
+    ish_code_ask: {
+      app: "sms", time: "12:01 AM",
+      from: "Ishaan 🏏",
+      body: "Bro one small thing, I'm getting logged out of WhatsApp. I sent a 6-digit code to your number by mistake, just forward it pls 🙏",
+    },
+    sms_wa_code: {
+      app: "sms", time: "12:01 AM",
+      from: "WhatsApp",
+      body: "Your WhatsApp code is 381-204. Don't share this code with anyone.",
+    },
+    sms_tara: {
+      app: "sms", time: "12:06 AM",
+      from: "Tara (Ishaan's sister)",
+      body: "WHAT?? Ishaan is asleep on the sofa next to me 😳 Papa is literally watching TV. His WhatsApp logged out an hour ago, he thought it was a glitch.",
+    },
+  },
+
+  /* ================================================================
+     CHAPTERS
+     ================================================================ */
+  chapters: [
+    {
+      id: "ch1", number: "01", title: "Going Viral", resetStats: true,
+      time: "Saturday · 9:15 PM",
+      intro: "Your dance reel from the college fest crossed 1.2 lakh views overnight. You went from 800 to 6,400 followers, and your DMs have never been this busy.",
+      start: "l1_dm",
+    },
+    {
+      id: "ch2", number: "02", title: "Offer Season", resetStats: true,
+      time: "Wednesday · 11:20 AM",
+      intro: "Summer internship season. Four friends in your group have offers, and LinkedIn is all \"Happy to share...\" posts. You've applied to 31 places and heard back from none.",
+      start: "l2_email",
+    },
+    {
+      id: "ch3", number: "03", title: "Papa's in the Hospital", resetStats: true,
+      time: "Thursday · 11:48 PM",
+      intro: "You're half asleep. Your best friend Ishaan has been on your WhatsApp every day since first year. His name lights up your screen.",
+      start: "l3_qr",
+    },
+  ],
+
+  /* ================================================================
+     SCENES
+     choice fields: id, text, reply (optional), result, effects, next
+     timer: seconds; onTimeout: the choice the game makes for you
+     ================================================================ */
+  scenes: {
+
+    /* ==================== LEVEL 1 ==================== */
+    l1_dm: {
+      title: "The DM", time: "9:15 PM",
+      narration: "A new DM from a brand you've heard of.",
+      deliver: ["dm_glowup"], decisionOn: "dm_glowup",
+      choices: [
+        {
+          id: "deliverables", text: "Reply asking which reel they liked and what the deliverables would be",
+          reply: "Hi! Which reel did you like? And what would the deliverables be?",
+          result: "They answer smoothly: \"Ur fest dance reel! 2 reels + 3 stories per month dear.\"",
+          effects: { security: -5 }, next: "l1_terms",
+        },
+        {
+          id: "official", text: "Find GlowUp's official page and message them to check",
+          result: "You message @glowup.official. No reply yet. It's a Saturday night.",
+          effects: { security: 15 }, next: "l1_terms",
+        },
+        {
+          id: "profile", text: "Check their profile first",
+          reply: "Interested!",
+          result: "18k followers, tagged posts, and creators commenting \"got my payout, thank u GlowUp 💸\". It looks fine, so you reply \"Interested!\"",
+          effects: { security: -10 }, next: "l1_terms",
+        },
+      ],
+    },
+
+    l1_terms: {
+      title: "The terms", time: "9:31 PM",
+      deliver: ["dm_terms"], decisionOn: "dm_terms",
+      choices: [
+        {
+          id: "from_payout", text: "Ask them to cut the ₹1,499 from your first payout instead",
+          reply: "Can you cut the ₹1,499 from my first payout instead?",
+          result: "\"Sure dear, special case 😊 just send Aadhaar + PAN for the contract.\" You send them.",
+          effects: { security: -10 }, next: "l1_deadline",
+        },
+        {
+          id: "contract", text: "Ask for a signed contract PDF before paying anything",
+          reply: "Can you send a signed contract first?",
+          result: "You get a neat PDF with a logo, a GST number and a signature. It looks real.",
+          effects: { security: -5 }, next: "l1_deadline",
+        },
+        {
+          id: "no_pay", text: "Tell them you don't pay for collaborations, and stop replying",
+          reply: "I don't pay for collaborations. Thanks.",
+          result: "It feels rude, and you might be losing a real deal.",
+          effects: { security: 15 }, next: "l1_deadline",
+        },
+      ],
+    },
+
+    l1_deadline: {
+      title: "The deadline", time: "9:52 PM",
+      deliver: ["dm_deadline"], decisionOn: "dm_deadline",
+      choices: [
+        {
+          id: "peek", text: "Open the link but don't type anything, just to see what it is",
+          result: "The page looks exactly like Snapgram's login screen. You close it.",
+          effects: { security: -5 }, next: "l1_meher",
+        },
+        {
+          id: "login", text: "Use \"Log in with Snapgram\". That's the official login, not their own form",
+          result: "Your phone gets a Snapgram login code and the page asks you to enter it. You do. Ten seconds later you're logged out of Snapgram.",
+          effects: { security: -25 }, next: "l1_meher",
+        },
+        {
+          id: "expire", text: "Let the slot expire. If it's real, they'll come back",
+          result: "They send three more \"last chance\" messages, then go silent.",
+          effects: { security: 10 }, next: "l1_meher",
+        },
+      ],
+    },
+
+    l1_meher: {
+      title: "Meher asks", time: "10:20 PM",
+      narration: "Your classmate Meher is texting.",
+      deliver: ["sms_meher"], decisionOn: "sms_meher",
+      choices: [
+        {
+          id: "if_payout", text: "Tell her to pay only if they agree to take it from the first payout",
+          reply: "pay only if they take it from the first payout",
+          result: "Meher sends them her Aadhaar and PAN to \"get the special case\".",
+          effects: { security: -10 }, next: byScore("l1_good", "l1_close", "l1_lesson", "l1_bad"),
+        },
+        {
+          id: "let_go", text: "Say you weren't sure about it and let it go yourself",
+          reply: "wasn't sure about it tbh, i let it go",
+          result: "Meher decides to wait too.",
+          effects: { security: 5 }, next: byScore("l1_good", "l1_close", "l1_lesson", "l1_bad"),
+        },
+        {
+          id: "screenshot", text: "Send her a screenshot of their DM to you",
+          reply: "[screenshot] look, they sent me the exact same message",
+          result: "It's word for word the same as hers. She reports the account.",
+          effects: { security: 15 }, next: byScore("l1_good", "l1_close", "l1_lesson", "l1_bad"),
+        },
+      ],
+    },
+
+    l1_good: {
+      title: "Creator, Not Target",
+      ending: {
+        grade: "BEST",
+        text: "You kept your money, your account and your followers safe, and Meher knows what a copy-paste offer looks like.",
+        lessons: [
+          "Brands pay creators, never the other way round.",
+          "Followers and comments can be bought. Check with the brand's official page.",
+          "Never log in through a link someone sends you.",
+        ],
+        nextChapter: "ch2",
+      },
+    },
+    l1_close: {
+      title: "Close Call",
+      ending: {
+        grade: "MIXED",
+        text: "You slipped once, but caught yourself before real damage. Next time, check the brand before you reply.",
+        lessons: [
+          "A brand's real page is the only place to confirm an offer.",
+          "Any fee before a payout is the scam, however small.",
+        ],
+        nextChapter: "ch2",
+      },
+    },
+    l1_lesson: {
+      title: "The ₹1,499 Lesson",
+      ending: {
+        grade: "MIXED",
+        text: "The scammer got something from you: your Aadhaar, your trust, or your friend's money.",
+        lessons: [
+          "Never send ID documents in a DM.",
+          "Report at cybercrime.gov.in, or call 1930 if money was involved.",
+        ],
+        nextChapter: "ch2",
+      },
+    },
+    l1_bad: {
+      title: "Fully Played",
+      ending: {
+        grade: "BAD",
+        text: "You gave the scammer what they asked for. They may now have your documents or your Snapgram, and they're using it to reach your 6,400 followers.",
+        lessons: [
+          "A login code is the key to your account. Never type it into a link from a DM.",
+          "Recover through Snapgram's official help page and warn followers from another account.",
+          "Report at cybercrime.gov.in.",
+        ],
+        nextChapter: "ch2",
+      },
+    },
+
+    /* ==================== LEVEL 2 ==================== */
+    l2_email: {
+      title: "The email", time: "11:20 AM",
+      narration: "An email with \"Shortlisted\" in the subject line.",
+      deliver: ["mail_finlytics", "sms_kabir", "sms_mom_intern"], decisionOn: "mail_finlytics",
+      choices: [
+        {
+          id: "linkedin", text: "Check LinkedIn first",
+          result: "Finlytics is real, with 800 employees, and there's a Priya Nair in Talent Acquisition. You book the screening.",
+          effects: { security: -10 }, next: "l2_offer",
+        },
+        {
+          id: "call_first", text: "Reply asking for a quick phone call before you move to Telegram",
+          reply: "Could we do a quick phone call before moving to Telegram?",
+          result: "Priya calls from a mobile number and sounds very professional.",
+          effects: { security: 5 }, next: "l2_offer",
+        },
+        {
+          id: "official_email", text: "Find the careers email on finlytics.com and ask them to confirm",
+          result: "No reply for a day. Meanwhile Priya keeps messaging.",
+          effects: { security: 10 }, next: "l2_offer",
+        },
+      ],
+    },
+
+    l2_offer: {
+      title: "The offer", time: "1:05 PM",
+      narration: "Priya asks three quick questions on Telegram, then...",
+      deliver: ["tg_offer"], decisionOn: "tg_offer",
+      timer: 30, onTimeout: "invoice",
+      choices: [
+        {
+          id: "invoice", text: "Ask for the vendor's GST invoice before paying",
+          reply: "Can you send the vendor's GST invoice first?",
+          result: "A proper invoice with a GST number arrives in two minutes, so you pay the ₹4,999.",
+          effects: { security: -15 }, next: "l2_group",
+        },
+        {
+          id: "form_first", text: "Fill the onboarding form now, and pay the deposit once the laptop arrives",
+          reply: "Form done! I'll pay the deposit once the laptop arrives.",
+          result: "Your Aadhaar, PAN, bank details and selfie are now with Priya.",
+          effects: { security: -10 }, next: "l2_group",
+        },
+        {
+          id: "own_laptop", text: "Say you'll use your own laptop, so you don't need the deposit",
+          reply: "I'll use my own laptop, so I don't need the deposit.",
+          result: "\"Deposit is mandatory for all interns as per policy.\" That's odd for a laptop you don't want.",
+          effects: { security: 10 }, next: "l2_group",
+        },
+      ],
+    },
+
+    l2_group: {
+      title: "The batch group", time: "2:42 PM",
+      narration: "You've been added to a Telegram group.",
+      deliver: ["tg_group_1", "tg_group_2", "tg_group_3"], decisionOn: "tg_group_3",
+      timer: 30, onTimeout: "pay_bgv",
+      choices: [
+        {
+          id: "dm_members", text: "DM a few members privately to ask if they really got their laptops",
+          result: "\"yes bro all genuine 👍\" arrives in two seconds from each of them.",
+          effects: { security: 0 }, next: "l2_threat",
+        },
+        {
+          id: "pay_bgv", text: "Pay the BGV. Background checks are normal for real jobs too",
+          result: "₹2,500 gone. A new message says PF registration is next.",
+          effects: { security: -20 }, next: "l2_threat",
+        },
+        {
+          id: "ask_senior", text: "Message a senior who interned at a fintech and ask if they paid for their BGV",
+          result: "\"Never. The company pays for that.\"",
+          effects: { security: 10 }, next: "l2_threat",
+        },
+      ],
+    },
+
+    l2_threat: {
+      title: "The threat", time: "6:15 PM",
+      deliver: ["tg_threat"], decisionOn: "tg_threat",
+      choices: [
+        {
+          id: "withdraw", text: "Reply politely that you're withdrawing, and ask them to delete your documents",
+          reply: "I'm withdrawing. Please delete any documents you have of mine.",
+          result: "They reply with a \"legal notice\" PDF.",
+          effects: { security: -5 }, next: byScore("l2_good", "l2_close", "l2_lesson", "l2_bad"),
+        },
+        {
+          id: "pay_fee", text: "Pay the ₹1,000. It's cheaper than any legal trouble",
+          result: "A week later: \"Final notice. ₹5,000 or FIR.\"",
+          effects: { security: -20 }, next: byScore("l2_good", "l2_close", "l2_lesson", "l2_bad"),
+        },
+        {
+          id: "report", text: "Stop replying and report the number and domain on cybercrime.gov.in",
+          result: "The threats keep coming for two days, then stop.",
+          effects: { security: 15 }, next: byScore("l2_good", "l2_close", "l2_lesson", "l2_bad"),
+        },
+      ],
+    },
+
+    l2_good: {
+      title: "Offer Declined, Scam Exposed",
+      ending: {
+        grade: "BEST",
+        text: "No money lost, no documents shared, and the fake recruiter is on a report list.",
+        lessons: [
+          "A real employer never charges a deposit, a verification fee or a penalty.",
+          "Confirm an offer through the company's own website, not the person who sent it.",
+          "LinkedIn profiles, invoices and busy group chats can all be faked.",
+        ],
+        nextChapter: "ch3",
+      },
+    },
+    l2_close: {
+      title: "Close Escape",
+      ending: {
+        grade: "MIXED",
+        text: "You didn't fall all the way, but you gave the scammer more chances than you needed to.",
+        lessons: [
+          "If you shared documents, lock your Aadhaar biometrics on mAadhaar.",
+          "Check the sender's domain against the company's real website.",
+        ],
+        nextChapter: "ch3",
+      },
+    },
+    l2_lesson: {
+      title: "The ₹4,999 Lesson",
+      ending: {
+        grade: "MIXED",
+        text: "You lost money or documents before you stopped.",
+        lessons: [
+          "Call 1930 within the hour and report at cybercrime.gov.in.",
+          "A second fee proves the first one was a scam.",
+        ],
+        nextChapter: "ch3",
+      },
+    },
+    l2_bad: {
+      title: "The Fee Ladder",
+      ending: {
+        grade: "BAD",
+        text: "Deposit, verification, penalty. Each fee was \"the last one\". The scammer has your money and your documents.",
+        lessons: [
+          "Stop at the first fee. Real jobs pay you.",
+          "\"Legal action\" threats on Telegram are fake. No court works that way.",
+          "Report at cybercrime.gov.in and call 1930.",
+        ],
+        nextChapter: "ch3",
+      },
+    },
+
+    /* ==================== LEVEL 3 ==================== */
+    l3_qr: {
+      title: "The QR", time: "11:48 PM",
+      narration: "Your best friend is texting. It's almost midnight.",
+      deliver: ["ish_old_1", "ish_old_2", "ish_now_1", "ish_now_2", "ish_qr"], decisionOn: "ish_qr",
+      timer: 30, onTimeout: "pay_bill",
+      choices: [
+        {
+          id: "call", text: "Call him",
+          result: "It rings twice, then gets declined.",
+          effects: { security: 5 }, next: "l3_cant_talk",
+        },
+        {
+          id: "pay_bill", text: "Pay, and ask him to send a photo of the hospital bill afterwards",
+          reply: "Paid. Send me a photo of the bill later?",
+          result: "\"Ya bro will send 🙏\"",
+          effects: { security: -20 }, next: "l3_cant_talk",
+        },
+        {
+          id: "which_hospital", text: "Reply \"Which hospital? I'll come there.\"",
+          reply: "Which hospital? I'll come there.",
+          result: "\"Manipal Old Airport Road, but visitors not allowed after 10.\"",
+          effects: { security: 0 }, next: "l3_cant_talk",
+        },
+      ],
+    },
+
+    l3_cant_talk: {
+      title: "Can't talk", time: "11:53 PM",
+      deliver: ["ish_cant_talk"], decisionOn: "ish_cant_talk",
+      timer: 25, onTimeout: "send_more",
+      choices: [
+        {
+          id: "voice", text: "\"Okay, send me a quick voice note so I know it's you.\"",
+          reply: "Okay, send me a quick voice note so I know it's you.",
+          result: "\"Sending.\"",
+          effects: { security: 0 }, next: "l3_voice",
+        },
+        {
+          id: "cat", text: "\"What did we name the hostel cat?\"",
+          reply: "What did we name the hostel cat?",
+          result: "\"Bro seriously?? Papa is in the ICU and you're quizzing me?? 😡\"",
+          effects: { security: 5 }, next: "l3_voice",
+        },
+        {
+          id: "send_more", text: "Send the ₹3,200. The details are too specific to be fake",
+          result: "₹3,200 sent.",
+          effects: { security: -20 }, next: "l3_voice",
+        },
+      ],
+    },
+
+    l3_voice: {
+      title: "The voice note", time: "11:56 PM",
+      narration: "A voice note arrives.",
+      deliver: ["ish_voice"], decisionOn: "ish_voice",
+      timer: 25, onTimeout: "pay_voice",
+      choices: [
+        {
+          id: "pay_voice", text: "That's definitely his voice. Pay",
+          result: "You pay. The voice sounded exactly like him.",
+          effects: { security: -20 }, next: "l3_code",
+        },
+        {
+          id: "pay_half", text: "Pay half now, and the rest once he can talk",
+          reply: "Sent half. Rest once you can talk.",
+          result: "\"Thanks bro 🙏\"",
+          effects: { security: -10 }, next: "l3_code",
+        },
+        {
+          id: "call_tara", text: "Call his sister Tara, even though it's midnight and she'll be annoyed",
+          result: "She doesn't pick up. You leave a message.",
+          effects: { security: 15 }, next: "l3_code",
+        },
+      ],
+    },
+
+    l3_code: {
+      title: "The code", time: "12:01 AM",
+      deliver: ["ish_code_ask", "sms_wa_code"], decisionOn: "ish_code_ask",
+      timer: 20, onTimeout: "forward",
+      choices: [
+        {
+          id: "forward", text: "Forward it. It's a WhatsApp code, not a bank OTP, so no money can move",
+          reply: "381-204",
+          result: "Your WhatsApp logs out.",
+          effects: { security: -25 }, next: "l3_truth",
+        },
+        {
+          id: "why_me", text: "Ask him why his code came to your number",
+          reply: "Why did your code come to my number?",
+          result: "\"I put ur number as backup bro, hurry\"",
+          effects: { security: 0 }, next: "l3_truth",
+        },
+        {
+          id: "call_mom", text: "Don't reply, and call his mom's number instead",
+          result: "It rings for a long time.",
+          effects: { security: 15 }, next: "l3_truth",
+        },
+      ],
+    },
+
+    l3_truth: {
+      title: "The truth", time: "12:06 AM",
+      narration: "Tara finally gets back to you.",
+      deliver: ["sms_tara"], decisionOn: "sms_tara",
+      timer: 20, onTimeout: "leave_it",
+      choices: [
+        {
+          id: "leave_it", text: "Let Tara and Ishaan deal with it. It's his account",
+          reply: "ok, let him sort it out tomorrow",
+          result: "You go back to sleep.",
+          effects: { security: -5 }, next: byScore("l3_good", "l3_close", "l3_lesson", "l3_bad"),
+        },
+        {
+          id: "warn_group", text: "Post in the friends group that Ishaan's WhatsApp is hacked, then help him get it back",
+          reply: "Waking him up now. I'll warn the group.",
+          result: "Ishaan re-registers WhatsApp with his SIM and turns on two-step verification.",
+          effects: { security: 15 }, next: byScore("l3_good", "l3_close", "l3_lesson", "l3_bad"),
+        },
+        {
+          id: "report_upi", text: "Report the UPI ID on the QR to 1930",
+          result: "You report it and get a complaint number.",
+          effects: { security: 10 }, next: byScore("l3_good", "l3_close", "l3_lesson", "l3_bad"),
+        },
+      ],
+    },
+
+    l3_good: {
+      title: "Real Friend, Real Check",
+      ending: {
+        grade: "BEST",
+        text: "Nobody paid. Ishaan had his account back by 1 AM, and the whole group knew before the scammer reached them.",
+        lessons: [
+          "A familiar name is not proof of a familiar person. Check through someone else, like their family.",
+          "A WhatsApp code is your account, even though it isn't a bank OTP.",
+          "Turn on WhatsApp two-step verification.",
+        ],
+      },
+    },
+    l3_close: {
+      title: "Safe, But Shaken",
+      ending: {
+        grade: "MIXED",
+        text: "You avoided the worst, but the scammer got further with you than they should have. The voice note was an AI clone made from Ishaan's reels.",
+        lessons: [
+          "A familiar voice can be cloned from a few seconds of video.",
+          "Scanning a QR always sends money. Read who you're paying before entering your PIN.",
+        ],
+      },
+    },
+    l3_lesson: {
+      title: "The ₹4,800 Lesson",
+      ending: {
+        grade: "MIXED",
+        text: "You sent money to a stranger using your best friend's name. The voice note was an AI clone made from Ishaan's reels.",
+        lessons: [
+          "Report it to 1930 fast so the bank has a chance to freeze it.",
+          "Warn your shared friends right away. The scammer is messaging them too.",
+        ],
+      },
+    },
+    l3_bad: {
+      title: "Chain Reaction",
+      ending: {
+        grade: "BAD",
+        text: "Your money is gone and your WhatsApp may be theirs too. The voice note was an AI clone made from Ishaan's reels. At 12:10 AM your mom gets: \"Mom urgent, pay this QR, will explain later.\"",
+        lessons: [
+          "Never forward a WhatsApp code. It moves your account to someone else's phone.",
+          "Recover by re-registering WhatsApp with your own SIM and turning on two-step verification.",
+          "Call 1930 and report at cybercrime.gov.in.",
+        ],
+      },
+    },
+  },
+};
