@@ -67,6 +67,7 @@ safe-mode/
 │   └── concept-note/       # Project concept note (PDF and DOCX)
 ├── CHANGELOG.md            # Version history
 ├── CONTRIBUTING.md         # How to suggest scams, report bugs or add stories
+├── LICENSE                 # MIT License
 └── archive/                # Earlier versions of the game, kept for reference
     ├── backup-original/
     ├── backup-v2/ … backup-v6/
@@ -118,6 +119,12 @@ All content lives in [`game/story.js`](game/story.js). You never need to touch `
 **Debugging:** a red bar at the top of the game lists any broken links in `story.js`. Open `game/index.html?scene=SCENE_ID` to jump straight to a scene (for example `?scene=l3_qr`).
 
 **Saved progress:** progress is kept in the browser's `localStorage`. Changing `meta.id` in `story.js` resets everyone's saved progress.
+
+---
+
+## 📄 License
+
+Released under the [MIT License](LICENSE). You're free to use, share and adapt SAFE MODE, including for teaching, as long as the license notice is kept.
 
 ---
 
